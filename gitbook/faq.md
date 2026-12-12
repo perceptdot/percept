@@ -63,7 +63,7 @@ No. Screenshots are sent to Google (Gemini API) and, as a fallback, Cloudflare (
 
 ## How much does it cost?
 
-Free: 100 credits per month, no card (+100 one-time bonus after submitting feedback). Pro ($19/month, 10,000 credits) and Team ($49/month, 30,000 credits, fair use) are Coming Soon. See [Pricing](pricing.md).
+Free: 100 credits per month, no card (+100 one-time bonus after submitting feedback). perceptdot is free to use. See [Pricing](pricing.md).
 
 ---
 

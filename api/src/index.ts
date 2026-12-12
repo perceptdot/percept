@@ -10,8 +10,100 @@ import { sendInternalAlert, sendApiKeyEmail, sendOnboardingEmail } from "./lib/e
 
 export { BrowserQueue } from "./durable-objects/browser-queue";
 
+/**
+ * 일일 상한 카운터 (true = 허용). Durable Object 내부에서 원자적으로 증가시킨다.
+ * DO 바인딩이 없거나 실패하면 KV 근사 카운터로 대체하고, KV까지 실패하면 닫힌 쪽(false)으로 처리한다.
+ * DO 인스턴스 "counter"는 UTC 날짜가 바뀌면 자동 초기화된다.
+ */
+async function dayCount(env: Env, key: string, max: number): Promise<boolean> {
+  if (env.BROWSER_QUEUE) {
+    try {
+      const stub = env.BROWSER_QUEUE.get(env.BROWSER_QUEUE.idFromName("counter"));
+      const r = await stub.fetch(`https://do-internal/incr?key=${encodeURIComponent(key)}&max=${max}`);
+      if (r.status === 429) return false;
+      if (r.ok) return true;
+    } catch { /* KV 대체 */ }
+  }
+  try {
+    const kvKey = `dc:${new Date().toISOString().slice(0, 10)}:${key}`;
+    const cur = parseInt((await env.API_KEYS.get(kvKey)) ?? "0", 10);
+    if (cur >= max) return false;
+    await env.API_KEYS.put(kvKey, String(cur + 1), { expirationTtl: 172_800 });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 
 // ─── Hono 앱 초기화 ───────────────────────────────────────────────────────────
+
+/** IPv6는 /64 단위로 묶는다 (한 사용자가 2^64개 주소를 돌려 쓰는 우회 방지). IPv4·알 수 없음은 그대로. */
+function clientBucket(raw: string | undefined | null): string {
+  const ip = (raw ?? "unknown").trim().toLowerCase();
+  if (!ip.includes(":")) return ip;
+  let h = ip.split("%")[0];
+  const v4 = h.match(/^(.*:)(\d+\.\d+\.\d+\.\d+)$/);
+  if (v4) return v4[2]; // IPv4 매핑 주소
+  if (h.includes("::")) {
+    const [a, b] = h.split("::");
+    const left = a ? a.split(":") : [];
+    const right = b ? b.split(":") : [];
+    h = [...left, ...Array(Math.max(0, 8 - left.length - right.length)).fill("0"), ...right].join(":");
+  }
+  return "v6:" + h.split(":").slice(0, 4).map((g) => g.replace(/^0+(?=.)/, "")).join(":");
+}
+
+// 신규 무료 키 발급 일시 중단 스위치 (재개: false로 바꾸고 배포)
+const FREE_KEY_PAUSED = true;
+const FREE_KEY_PAUSED_MESSAGE =
+  "New API key sign-ups are temporarily paused due to an abuse attack on this endpoint. Existing keys keep working. Please check back soon.";
+
+// ─── 가짜·탐침 이메일 차단 (2026-12-12 무료 키 대량 탐침 대응) ───────────────
+// 예약 도메인·일회용 메일·탐침 패턴 아이디는 메일을 보내기 전에 거른다.
+// 가짜 주소로 키 메일을 보내면 반송이 쌓여 발송 평판이 떨어지고, 내부 알림이 운영자 메일함을 덮는다.
+const BLOCKED_EMAIL_DOMAINS = new Set([
+  "example.com", "example.net", "example.org", "test.com", "b.com", "domain.com", "email.com",
+  "mailinator.com", "guerrillamail.com", "guerrillamail.info", "sharklasers.com", "grr.la",
+  "10minutemail.com", "10minutemail.net", "yopmail.com", "yopmail.net", "tempmail.com",
+  "temp-mail.org", "trashmail.com", "getnada.com", "maildrop.cc", "dispostable.com",
+  "throwawaymail.com", "fakeinbox.com", "mailnesia.com", "mohmal.com", "emailondeck.com",
+  "mintemail.com", "spamgourmet.com", "tempr.email", "discard.email", "mail.tm", "mail.gw",
+  "burnermail.io", "inboxkitten.com", "moakt.com", "tmail.ws", "byom.de", "harakirimail.com",
+]);
+const RESERVED_TLDS = new Set(["test", "example", "invalid", "localhost", "local", "internal", "lan", "home", "corp"]);
+// 탐침 도구가 만드는 아이디: probe123, pentest82036, pt83992_1, mcpi28987, test30140 …
+const PROBE_LOCAL_PART = /^(test|probe|pentest|fuzz|scan|scanner|hack|attack|xss|sqli|evil|poc|pt|mcpi|exploit|bot)[._+-]?\d+(?:[._-]\d+)?$|^[a-z]$/i;
+
+/** 메일을 실제로 받을 수 있는 도메인인지 DNS(MX)로 확인. DNS 조회 자체가 실패하면 통과시킨다(정상 사용자 보호). */
+async function domainAcceptsMail(domain: string): Promise<boolean> {
+  try {
+    const r = await fetch(`https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(domain)}&type=MX`, {
+      headers: { accept: "application/dns-json" },
+      signal: AbortSignal.timeout(2500),
+    });
+    if (!r.ok) return true;
+    const j = (await r.json()) as { Status?: number; Answer?: { type: number; data: string }[] };
+    if (j.Status === 3) return false; // 존재하지 않는 도메인
+    const mx = (j.Answer ?? []).filter((a) => a.type === 15);
+    if (mx.length === 0) return false; // MX 없음
+    // "0 ." = 메일 안 받는다고 선언한 도메인 (RFC 7505, example.com 등)
+    return mx.some((a) => { const host = a.data.trim().split(/\s+/)[1] ?? ""; return host !== "." && host !== ""; });
+  } catch {
+    return true;
+  }
+}
+
+async function isFakeEmail(emailLc: string): Promise<boolean> {
+  const at = emailLc.lastIndexOf("@");
+  const local = emailLc.slice(0, at);
+  const domain = emailLc.slice(at + 1).replace(/\.$/, "");
+  const tld = domain.split(".").pop() ?? "";
+  if (RESERVED_TLDS.has(tld)) return true;
+  if (BLOCKED_EMAIL_DOMAINS.has(domain) || [...BLOCKED_EMAIL_DOMAINS].some((d) => domain.endsWith("." + d))) return true;
+  if (PROBE_LOCAL_PART.test(local)) return true;
+  return !(await domainAcceptsMail(domain));
+}
 
 const app = new Hono<{ Bindings: Env }>();
 
@@ -44,28 +136,46 @@ app.post("/v1/free-key", async (c) => {
     return c.json({ error: "Invalid JSON." }, 400);
   }
 
-  const { email } = body;
-  if (!email || !email.includes("@")) {
+  const rawEmail = body.email;
+  if (typeof rawEmail !== "string" || rawEmail.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(rawEmail)) {
     return c.json({ error: "Valid email required." }, 400);
   }
+  const email = rawEmail;
 
-  // IP 레이트 리밋: 시간당 5회 (스팸 키 발급 방지)
-  const ip = c.req.header("cf-connecting-ip") ?? "unknown";
-  const rlKey = `free-key-rl:${ip}:${Math.floor(Date.now() / 3_600_000)}`;
-  const rlCountStr = await c.env.API_KEYS.get(rlKey);
-  const rlCount = parseInt(rlCountStr ?? "0", 10);
-  if (rlCount >= 5) {
+  // 2026-12-12 무료 키 대량 탐침(해킹 시도)으로 신규·재발송 발급 일시 중단. 기존 키 사용은 그대로 둔다.
+  if (FREE_KEY_PAUSED) {
+    return c.json({ error: FREE_KEY_PAUSED_MESSAGE, paused: true }, 503, { "Retry-After": "86400" });
+  }
+  if (await isFakeEmail(email.toLowerCase())) {
+    return c.json({ error: "Please use a real email address you can receive mail at." }, 400);
+  }
+
+  // IP 레이트 리밋: 시간당 5회 (스팸 키 발급 방지) — DO 원자 카운터
+  const ip = clientBucket(c.req.header("cf-connecting-ip"));
+  const emailLc = email.toLowerCase();
+  if (!(await dayCount(c.env, `signup-ip:${ip}:${Math.floor(Date.now() / 3_600_000)}`, 5))) {
     return c.json({ error: "Too many requests. Try again in an hour." }, 429);
   }
-  await c.env.API_KEYS.put(rlKey, String(rlCount + 1), { expirationTtl: 3_600 });
 
-  // 이미 발급된 키 있으면 기존 키 재발송 (재입력 시 이메일 재발송)
-  const existingRaw = await c.env.API_KEYS.get(`apikey:${email}`);
+  // 이미 발급된 키 있으면 기존 키 재발송 (대소문자 변형도 같은 계정으로 본다)
+  const existingRaw = (await c.env.API_KEYS.get(`apikey:${email}`))
+    ?? (emailLc !== email ? await c.env.API_KEYS.get(`apikey:${emailLc}`) : null);
   if (existingRaw) {
     let existing: ApiKeyRecord;
     try { existing = JSON.parse(existingRaw) as ApiKeyRecord; }
     catch { return c.json({ error: "Key record corrupted. Contact support." }, 500); }
     if (existing.plan === "free") {
+      // 재발송 스로틀: 이메일당 10분 1회·하루 3회, IP당 하루 10회 (제3자 메일폭탄·발송 평판 훼손 방지)
+      const ok =
+        (await dayCount(c.env, `resend-cool:${emailLc}:${Math.floor(Date.now() / 600_000)}`, 1)) &&
+        (await dayCount(c.env, `resend-email:${emailLc}`, 3)) &&
+        (await dayCount(c.env, `resend-ip:${ip}`, 10));
+      if (!ok) {
+        return c.json({
+          ok: true, plan: "free", email_sent: false,
+          note: "This email already has a key. A resend was requested recently; check your inbox or try again later.",
+        });
+      }
       // 기존 키는 이메일로만 다시 보낸다. 응답에 키를 실으면 이메일만 아는 제3자가 남의 키를 가져간다.
       const resent = await sendApiKeyEmail(c.env.RESEND_API_KEY, email, existing.key, "free");
       return c.json({
@@ -79,17 +189,18 @@ app.post("/v1/free-key", async (c) => {
     return c.json({ error: "You already have a paid plan key." }, 409);
   }
 
-  // 전역 일일 상한: 하루 신규 무료 키 300개 (IP를 바꿔 가며 대량 발급하는 악용 차단). 기존 키 재발송은 막지 않는다.
-  const dayKey = `free-key-daily:${new Date().toISOString().split("T")[0]}`;
-  const dayCount = parseInt((await c.env.API_KEYS.get(dayKey)) ?? "0", 10);
-  if (dayCount >= 300) {
+  // 신규 발급 스로틀: 같은 이메일(소문자 기준)로 하루 1건, 전역 하루 300건 (대소문자 변형·IP 분산 대량 발급 차단)
+  if (!(await dayCount(c.env, `newkey-email:${emailLc}`, 1))) {
+    return c.json({ error: "A key was already requested for this email today. Check your inbox." }, 429);
+  }
+  if (!(await dayCount(c.env, "newkey-global", 300))) {
     return c.json({ error: "Daily signup limit reached. Try again tomorrow." }, 429);
   }
 
   const apiKey = generateFreeKey();
   const record: ApiKeyRecord = {
     key: apiKey,
-    email,
+    email: emailLc,
     plan: "free",
     created_at: new Date().toISOString(),
     calls_used: 0,
@@ -98,8 +209,7 @@ app.post("/v1/free-key", async (c) => {
     period: new Date().toISOString().slice(0, 7),
   };
 
-  await c.env.API_KEYS.put(`apikey:${email}`, JSON.stringify(record));
-  await c.env.API_KEYS.put(dayKey, String(dayCount + 1), { expirationTtl: 172_800 });
+  await c.env.API_KEYS.put(`apikey:${emailLc}`, JSON.stringify(record));
   await c.env.API_KEYS.put(`key:${apiKey}`, JSON.stringify(record));
 
   // 카운터 증가
@@ -119,20 +229,23 @@ app.post("/v1/free-key", async (c) => {
     sendInternalAlert(
       c.env.RESEND_API_KEY,
       `[perceptdot] 🆕 Free key — ${email}`,
-      `New free key issued\nEmail: ${email}\nKey: ${apiKey}\nTime: ${new Date().toISOString()}`
+      `New free key issued\nEmail: ${email}\nKey: ${apiKey.slice(0, 12)}…(redacted)\nTime: ${new Date().toISOString()}`
     ),
   ]);
   if (!emailResult.ok) {
     console.error("Free key email failed:", emailResult.error);
   }
 
+  // 키는 응답에 싣지 않고 이메일로만 전달한다 (일회용 이메일·IP 분산 대량 발급 시 즉시 사용 방지)
   return c.json({
     ok: true,
-    api_key: apiKey,
     plan: "free",
     quota: 100,
     calls_used: 0,
     email_sent: emailResult.ok,
+    note: emailResult.ok
+      ? "Your API key was sent to your email."
+      : "Key created, but the email could not be sent. Request again in 10 minutes to resend.",
   }, 201);
 });
 
@@ -809,14 +922,39 @@ app.post("/v1/eye/check", async (c) => {
 
   // ── BrowserQueue DO: 동시 브라우저 슬롯 획득 ──
   let doStub: DurableObjectStub | null = null;
+  let doLease = "";
+  const releaseSlot = async () => {
+    if (!doStub) return;
+    const stub = doStub;
+    doStub = null; // 중복 release 방지
+    await stub.fetch(`https://do-internal/release?lease=${encodeURIComponent(doLease)}`).catch(() => {});
+  };
   if (c.env.BROWSER_QUEUE) {
     try {
       doStub = c.env.BROWSER_QUEUE.get(c.env.BROWSER_QUEUE.idFromName("singleton"));
-      const acquireRes = await doStub.fetch("https://do-internal/acquire");
+      // 키당 동시 1건: 키 해시를 owner로 전달 (키 원문은 DO로 보내지 않는다)
+      const ownerHash = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(apiKeyVal))))
+        .slice(0, 12).map((b) => b.toString(16).padStart(2, "0")).join("");
+      // 슬롯 점유 DoS 방지: 슬롯을 잡기 전에 키당 분당 6회·IP당 분당 12회로 제한 (연결을 끊어도 횟수는 소진)
+      const minute = Math.floor(Date.now() / 60_000);
+      const eyeIp = clientBucket(c.req.header("cf-connecting-ip"));
+      if (
+        !(await dayCount(c.env, `eye-key:${ownerHash}:${minute}`, 6)) ||
+        !(await dayCount(c.env, `eye-ip:${eyeIp}:${minute}`, 12))
+      ) {
+        doStub = null;
+        return c.json({ ok: false, error: "Too many visual checks. Retry in a minute.", retry_after_ms: 60_000 }, 429);
+      }
+      const acquireRes = await doStub.fetch(`https://do-internal/acquire?owner=${ownerHash}`);
       if (!acquireRes.ok) {
         const err = await acquireRes.json() as { error: string; retry_after_ms: number };
+        doStub = null;
+        if (acquireRes.status === 429) {
+          return c.json({ ok: false, error: "Only one concurrent visual check per API key. Retry shortly.", retry_after_ms: err.retry_after_ms }, 429);
+        }
         return c.json({ ok: false, error: "서버가 혼잡합니다. 잠시 후 재시도해주세요.", detail: err.error, retry_after_ms: err.retry_after_ms }, 503);
       }
+      doLease = (await acquireRes.text()).slice(0, 64);
     } catch {
       // DO 실패 시 무시하고 계속 (안전 장치)
       doStub = null;
@@ -1255,11 +1393,12 @@ app.post("/v1/eye/check", async (c) => {
     await browser.close();
   } catch (e) {
     // 브라우저 에러 시 슬롯 반환
-    if (doStub) await doStub.fetch("https://do-internal/release").catch(() => {});
+    await releaseSlot();
+    console.error("Screenshot failed:", String(e));
     return c.json(
       {
         ok: false,
-        error: `Screenshot failed: ${String(e)}`,
+        error: "Screenshot failed",
         hint: "Ensure CF Browser Rendering is enabled (Workers paid plan required)",
         timing_ms: Date.now() - startTime,
       },
@@ -1268,7 +1407,7 @@ app.post("/v1/eye/check", async (c) => {
   }
 
   // 브라우저 완료 → 슬롯 즉시 반환 (AI 분석은 브라우저 불필요)
-  if (doStub) await doStub.fetch("https://do-internal/release").catch(() => {});
+  await releaseSlot();
 
   // 남은 크레딧보다 타일이 많으면 남은 만큼만 분석한다 (한도 초과 분석 방지)
   const creditsLeft = Math.max(0, monthLimit - keyRecord.calls_used);
@@ -1484,7 +1623,8 @@ or
         }
       } catch (fallbackErr) {
         tileDiag.provider = "none";
-        raw = `Gemini unavailable: ${String(e)}. CF AI fallback also failed: ${String(fallbackErr)}`;
+        console.error("Tile analysis failed:", String(e), String(fallbackErr));
+        raw = "AI analysis unavailable";
         tileSummary = "Analysis skipped (AI unavailable)";
         hasIssues = false;
         issues = [];
@@ -1533,7 +1673,7 @@ or
         const failIdx = batch + i;
         tileResults[failIdx] = {
           tile_index: failIdx, has_issues: false,
-          summary: "Analysis failed", issues: [], raw: String(r.reason), cost_usd: 0,
+          summary: "Analysis failed", issues: [], raw: "AI analysis failed", cost_usd: 0,
           _tileDiag: { provider: "none" as const, gemini_ms: 0, cf_ai_ms: 0, parse_method: "failed" as const },
         };
       }
@@ -1680,7 +1820,7 @@ or
  */
 app.get("/v1/eye/canary", async (c) => {
   const token = c.req.header("x-canary-token");
-  if (!token || token !== c.env.CANARY_TOKEN) {
+  if (!isAdmin(token, c.env.CANARY_TOKEN)) {
     return c.json({ error: "Unauthorized" }, 401);
   }
 
@@ -1722,7 +1862,7 @@ app.get("/v1/eye/canary", async (c) => {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "X-Percept-Key": "pd_test_free_staging01",
+        "X-Percept-Key": c.env.CANARY_API_KEY ?? "pd_test_free_staging01", // CANARY_API_KEY 시크릿 설정 후 리터럴 제거·키 교체
       },
       body: JSON.stringify({ url: "https://example.com", no_cache: true, viewport: "desktop" }),
     });
@@ -1772,9 +1912,31 @@ app.post("/v1/geo-check", async (c) => {
     return c.json({ error: "Invalid JSON." }, 400);
   }
 
-  const { product_name, category, keywords = [] } = body;
+  const clean = (v: unknown, max: number): string =>
+    typeof v === "string" ? v.replace(/[\u0000-\u001f\u007f"`\\]/g, " ").replace(/\s+/g, " ").trim().slice(0, max) : "";
+  const product_name = clean(body.product_name, 80);
+  const category = clean(body.category, 60);
+  const keywords = Array.isArray(body.keywords)
+    ? body.keywords.slice(0, 3).map((k) => clean(k, 40)).filter(Boolean)
+    : [];
   if (!product_name || !category) {
-    return c.json({ error: "product_name and category are required." }, 400);
+    return c.json({ error: "product_name and category are required (max 80/60 chars)." }, 400);
+  }
+  // 카테고리는 프롬프트에 들어가므로 UI 선택지(허용 목록)만 받는다 (프롬프트 주입 방지)
+  const GEO_CATEGORIES = ["notion template","ai prompt pack","online course","ebook","digital planner","canva template","spreadsheet template","astrology reading","other digital product"];
+  if (!GEO_CATEGORIES.includes(category.toLowerCase())) {
+    return c.json({ error: "Unsupported category." }, 400);
+  }
+
+  // 비용 방어: IP당 일 10회 + 전역 일 400회 (Gemini 3콜/요청). DO 원자 카운터, 저장 실패 시 닫힘(429).
+  {
+    const ip = c.req.header("cf-connecting-ip") ?? "unknown";
+    if (!(await dayCount(c.env, `geo-ip:${ip}`, 10))) {
+      return c.json({ error: "Daily limit reached for this check. Try again tomorrow." }, 429);
+    }
+    if (!(await dayCount(c.env, "geo-global", 400))) {
+      return c.json({ error: "This free check is at capacity today. Try again tomorrow." }, 429);
+    }
   }
 
   // 3개 쿼리 자동 생성
@@ -1952,7 +2114,10 @@ app.post("/mcp", async (c) => {
 
           if (!resp.ok) {
             const errBody: any = await resp.json().catch(() => ({}));
-            throw new Error(errBody.error || `Eye check failed (${resp.status})`);
+            // /v1/eye/check의 에러 문구는 이미 일반화돼 있어 그대로 전달한다 (401·402·400·503 안내 유지)
+            const pe: any = new Error(String(errBody.error || `Eye check failed (${resp.status})`).slice(0, 300));
+            pe.passthrough = true;
+            throw pe;
           }
 
           const result: any = await resp.json();
@@ -1971,7 +2136,7 @@ app.post("/mcp", async (c) => {
           responses.push(mcpRpc(id, { content: [{ type: "text", text }], isError: false }));
         } catch (e: any) {
           responses.push(mcpRpc(id, {
-            content: [{ type: "text", text: `Error: ${e.message}` }],
+            content: [{ type: "text", text: e?.passthrough ? `Error: ${e.message}` : "Error: request failed" }],
             isError: true,
           }));
         }
@@ -2002,7 +2167,7 @@ app.get("/mcp", (c) => c.json({
 // ─── 관리자: 온보딩 이메일 발송 ────────────────────────────────────────────────
 app.post("/v1/admin/send-onboard", async (c) => {
   const token = c.req.header("x-canary-token");
-  if (!token || token !== c.env.CANARY_TOKEN) return c.json({ error: "Unauthorized" }, 401);
+  if (!isAdmin(token, c.env.CANARY_TOKEN)) return c.json({ error: "Unauthorized" }, 401);
   const { emails } = await c.req.json<{ emails: string[] }>();
   const results: Array<{ email: string; ok: boolean; error?: string }> = [];
   for (const email of emails) {
@@ -2017,7 +2182,7 @@ app.post("/v1/admin/send-onboard", async (c) => {
 // ─── Browser Rendering 바인딩 진단 ─────────────────────────────────────────────
 app.get("/v1/eye/browser-diag", async (c) => {
   const token = c.req.header("x-canary-token");
-  if (!token || token !== c.env.CANARY_TOKEN) {
+  if (!isAdmin(token, c.env.CANARY_TOKEN)) {
     return c.json({ error: "Unauthorized" }, 401);
   }
   const result: Record<string, unknown> = {

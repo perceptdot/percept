@@ -1,0 +1,5 @@
+wrangler.toml
+.wrangler
+.wrangler/**
+_headers
+_redirects

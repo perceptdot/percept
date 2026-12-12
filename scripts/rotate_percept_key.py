@@ -7,7 +7,8 @@ import json, os, sys, datetime
 import urllib.request, urllib.error, urllib.parse
 
 NAMESPACE_ID = "ab9b493f77ae443197620421f259365b"
-STALE_KEYS = ["pd_live_5309def4e5c689d4cdec0a6c0aee0b8a"]  # 노출 키
+import os
+STALE_KEYS = [k for k in os.environ.get("STALE_KEYS", "").split(",") if k]  # 폐기할 노출 키 (환경변수, 쉼표 구분)
 
 # 1) settings.json에서 PERCEPT_API_KEY 읽기 (값 출력 안 함)
 settings_path = os.path.expanduser('~/.claude/settings.json')

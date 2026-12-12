@@ -12,8 +12,10 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 # ── 설정 ──────────────────────────────────────────────────────────
-MOLTBOOK_API_KEY = "moltbook_sk_LIL54qRyJCOyAWi6Y3fPdc87ngiSFweU"
+MOLTBOOK_API_KEY = os.environ.get("MOLTBOOK_API_KEY", "")  # ./kw-key.sh load moltbook 로 주입
 MOLTBOOK_BASE    = "https://www.moltbook.com/api/v1"
+if not MOLTBOOK_API_KEY:
+    raise SystemExit("MOLTBOOK_API_KEY 환경변수가 없습니다. eval $(./kw-key.sh load moltbook) 후 실행하세요.")
 GEMINI_API_KEY   = os.environ.get("GEMINI_API_KEY", "")
 
 SCRIPT_DIR   = Path(__file__).parent

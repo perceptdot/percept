@@ -9,9 +9,9 @@
 
 | 키 | 플랜 | 쿼터 | 용도 |
 |----|------|------|------|
-| `pd_test_free_staging01` | Free | 20 타일 | 크레딧 차감 테스트 |
-| `pd_test_pro_staging01` | Pro | 무제한 | 유료 플랜 테스트 |
-| `pd_test_exhausted_01` | Free | 0/100 (소진) | 쿼터 초과 에러 테스트 |
+| `[REDACTED]` | Free | 20 타일 | 크레딧 차감 테스트 |
+| `[REDACTED]` | Pro | 무제한 | 유료 플랜 테스트 |
+| `[REDACTED]` | Free | 0/100 (소진) | 쿼터 초과 에러 테스트 |
 
 > ⚠️ 테스트 키는 실제 브라우저 + AI를 사용합니다. 타일당 실제 크레딧 소모.
 
@@ -24,7 +24,7 @@
 ```bash
 curl -X POST https://api.perceptdot.com/v1/eye/check \
   -H "Content-Type: application/json" \
-  -H "X-Percept-Key: pd_test_free_staging01" \
+  -H "X-Percept-Key: [REDACTED]" \
   -d '{"url":"https://example.com","no_cache":true}'
 ```
 
@@ -47,7 +47,7 @@ curl -X POST https://api.perceptdot.com/v1/eye/check \
 ```bash
 curl -X POST https://api.perceptdot.com/v1/eye/check \
   -H "Content-Type: application/json" \
-  -H "X-Percept-Key: pd_test_free_staging01" \
+  -H "X-Percept-Key: [REDACTED]" \
   -d '{"url":"https://perceptdot.com","no_cache":true}'
 ```
 
@@ -60,7 +60,7 @@ curl -X POST https://api.perceptdot.com/v1/eye/check \
 ```bash
 curl -X POST https://api.perceptdot.com/v1/eye/check \
   -H "Content-Type: application/json" \
-  -H "X-Percept-Key: pd_test_free_staging01" \
+  -H "X-Percept-Key: [REDACTED]" \
   -d '{"url":"https://perceptdot.com/bug-demo","no_cache":true}'
 ```
 
@@ -73,7 +73,7 @@ curl -X POST https://api.perceptdot.com/v1/eye/check \
 ```bash
 curl -X POST https://api.perceptdot.com/v1/eye/check \
   -H "Content-Type: application/json" \
-  -H "X-Percept-Key: pd_test_pro_staging01" \
+  -H "X-Percept-Key: [REDACTED]" \
   -d '{"url":"https://example.com","no_cache":true}'
 ```
 
@@ -86,7 +86,7 @@ curl -X POST https://api.perceptdot.com/v1/eye/check \
 ```bash
 curl -X POST https://api.perceptdot.com/v1/eye/check \
   -H "Content-Type: application/json" \
-  -H "X-Percept-Key: pd_test_exhausted_01" \
+  -H "X-Percept-Key: [REDACTED]" \
   -d '{"url":"https://example.com"}'
 ```
 
@@ -126,7 +126,7 @@ curl -X POST https://api.perceptdot.com/v1/eye/check \
 ```bash
 curl -X POST https://api.perceptdot.com/v1/eye/check \
   -H "Content-Type: application/json" \
-  -d '{"url":"https://example.com","api_key":"pd_test_pro_staging01","no_cache":true}'
+  -d '{"url":"https://example.com","api_key":"[REDACTED]","no_cache":true}'
 ```
 
 헤더 대신 body에 키를 넣어도 동작합니다.
@@ -137,7 +137,7 @@ curl -X POST https://api.perceptdot.com/v1/eye/check \
 
 ```bash
 # free 키 현재 상태 확인
-curl https://api.perceptdot.com/v1/validate?key=pd_test_free_staging01
+curl https://api.perceptdot.com/v1/validate?key=[REDACTED]
 ```
 
 ---
@@ -163,8 +163,8 @@ Free 키 쿼터 초기화 (Dev에게 요청하거나 아래 명령):
 # Dev 에이전트가 실행
 source api_keys/cloudflare_api.env
 CLOUDFLARE_API_TOKEN=$CLOUDFLARE_API_TOKEN npx wrangler kv key put \
-  "key:pd_test_free_staging01" \
-  '{"key":"pd_test_free_staging01","email":"ceo-test@perceptdot.com","plan":"free","created_at":"2026-03-25T00:00:00.000Z","calls_used":0,"quota":20,"feedback_count":0}' \
+  "key:[REDACTED]" \
+  '{"key":"[REDACTED]","email":"ceo-test@perceptdot.com","plan":"free","created_at":"2026-03-25T00:00:00.000Z","calls_used":0,"quota":20,"feedback_count":0}' \
   --binding API_KEYS --env production
 ```
 

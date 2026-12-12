@@ -14,29 +14,11 @@
 
 ---
 
-## Pro — $19/month (Coming Soon)
-
-⚡ **10,000 credits/month**\
-✅ Everything in Free\
-✅ Priority support
-
----
-
-## Team — $49/month (Coming Soon)
-
-🚀 **30,000 credits/month** (fair use)\
-✅ Everything in Pro\
-✅ Team usage
-
-Payments are processed by Paddle.
-
----
-
 ## Get started for free
 
 👉 Enter your email at [perceptdot.com](https://perceptdot.com) — **free API key sent instantly**.
 
 {% hint style="success" %}
 **Start with Free.**\
-100 credits cover dozens of short pages. Try it out, then upgrade when paid plans open.
+100 credits cover dozens of short pages. Try it out.
 {% endhint %}

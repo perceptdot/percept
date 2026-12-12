@@ -428,7 +428,7 @@ POST-SUBMISSION
 
 ### "Account required" on any platform
 - Use thunova0318@gmail.com
-- Password: use 1Password / standard pattern
+- Password: use the password manager (unique per site)
 - Some platforms offer "Sign in with GitHub" -- use the perceptdot org GitHub if available
 - Some offer "Sign in with Google" -- use thunova0318@gmail.com Google account
 

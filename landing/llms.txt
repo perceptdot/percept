@@ -7,7 +7,7 @@ perceptdot is an AI Visual QA platform for CI/CD pipelines and MCP-compatible AI
 ## What perceptdot Does
 
 - **visual_check(url)** → headless screenshot + AI visual analysis in about 7 seconds for a typical page (up to ~20 seconds for long pages)
-- **visual_diff(url_a, url_b)** → before/after deploy comparison (coming soon)
+- **visual_diff(url_a, url_b)** → before/after deploy comparison (planned)
 - Returns structured JSON: severity (HIGH/MEDIUM/LOW), affected elements, suggested fixes
 - Fully headless — no desktop, no GUI, runs anywhere including CI/CD
 - Usage: 1 credit = 1 tile (a 1280×1600 px slice of the page). A short page is about 1 credit, a long landing page 3–5 credits. Free: 100 credits/month
@@ -67,7 +67,7 @@ A: Playwright/Selenium check functionality (buttons click, forms submit). percep
 A: Yes. Add the MCP server with one command: `claude mcp add --transport http perceptdot https://mcp.perceptdot.com/mcp --header "X-Percept-Key: YOUR_KEY"`. Claude can then call visual_check() directly.
 
 **Q: How much does it cost?**
-A: Free: 100 credits/month, no credit card (+100 one-time bonus after submitting feedback). Pro: $19/month, 10,000 credits (Coming Soon). Team: $49/month, 30,000 credits, fair use (Coming Soon).
+A: Free: 100 credits/month, no credit card (+100 one-time bonus after submitting feedback).
 
 **Q: What AI model does perceptdot use for analysis?**
 A: Gemini 2.5 Flash vision model for screenshot analysis. Cloudflare Browser Rendering for headless screenshots.
@@ -78,8 +78,6 @@ A: The GitHub Action and SDK live in https://github.com/perceptdot/percept. Core
 ## Pricing
 
 - Free: 100 credits/month, no credit card required. One-time +100 bonus after submitting feedback (monthly limit becomes 200). Resets on the 1st (UTC)
-- Pro: $19/month — 10,000 credits/month (Coming Soon)
-- Team: $49/month — 30,000 credits/month, fair use (Coming Soon)
 - 1 credit = 1 tile = a 1280×1600 px slice of the page
 
 ## Technical Details
@@ -103,4 +101,4 @@ A: The GitHub Action and SDK live in https://github.com/perceptdot/percept. Core
 
 ## Company
 
-THUNOVA | Republic of Korea | service@perceptdot.com
+perceptdot | Republic of Korea | service@perceptdot.com

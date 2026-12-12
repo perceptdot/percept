@@ -75,10 +75,8 @@ Desktop (1280px), tablet (768px) and mobile (375px) viewports are supported.
 | Plan | Price | Credits / month | Status |
 |------|-------|-----------------|--------|
 | Free | $0 | 100 (+100 one-time bonus after submitting feedback; resets on the 1st, UTC) | Available |
-| Pro | $19/month | 10,000 | Coming Soon |
-| Team | $49/month | 30,000 (fair use) | Coming Soon |
 
-Payments are handled by Paddle.
+perceptdot is free to use; no payments are collected.
 
 ---
 

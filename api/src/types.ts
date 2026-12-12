@@ -22,6 +22,8 @@ export interface Env {
   BROWSER_QUEUE: DurableObjectNamespace;
   /** 운영자 전용 엔드포인트 토큰 (wrangler secret put CANARY_TOKEN) */
   CANARY_TOKEN?: string;
+  /** 카나리 전용 API 키 (wrangler secret put CANARY_API_KEY --env production) */
+  CANARY_API_KEY?: string;
 }
 
 // ─── Registry 타입 ────────────────────────────────────────────────────────────

@@ -106,7 +106,7 @@
     <div class="card">
       <div class="field">
         <label for="product_name">Product name</label>
-        <input id="product_name" type="text" placeholder="e.g. Notion Project Management Template" maxlength="100" />
+        <input id="product_name" type="text" placeholder="e.g. Notion Project Management Template" maxlength="80" />
       </div>
       <div class="field">
         <label for="category">Category</label>
@@ -157,6 +157,10 @@
           if (d.retry && attempt < MAX_RETRY - 1) continue; // 다른 CF 에지로 재시도
           throw new Error('AI service temporarily unavailable. Please try again.');
         }
+        if (res.status === 429 || res.status === 400) {
+          const d = await res.json().catch(() => ({}));
+          throw new Error(d.error || 'Too many requests. Please try again later.');
+        }
         if (!res.ok) throw new Error(`geo-check ${res.status}`);
         return res.json();
       }
@@ -199,6 +203,7 @@
           ? `✅ "${product_name}" appeared in ${found_count}/${queryResults.length} Gemini queries.`
           : `❌ "${product_name}" was not found in Gemini's recommendations.`;
 
+        const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (ch) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
         const list = document.getElementById('queryList');
         list.innerHTML = '';
         for (const r of queryResults) {
@@ -206,16 +211,16 @@
           li.innerHTML = `
             <span class="icon">${r.found ? '✅' : '❌'}</span>
             <div>
-              <span class="query-text">"${r.query}"</span>
-              ${r.excerpt ? `<div class="excerpt">...${r.excerpt}...</div>` : ''}
+              <span class="query-text">"${esc(r.query)}"</span>
+              ${r.excerpt ? `<div class="excerpt">...${esc(r.excerpt)}...</div>` : ''}
             </div>`;
           list.appendChild(li);
         }
 
         const note = `<div style="font-size:0.75rem;color:#6b7280;margin-top:0.75rem;">Based on Gemini's training data. Results may differ on ChatGPT or Claude.</div>`;
         document.getElementById('resultCta').innerHTML = (visible
-          ? `Want to track this over time? <a href="/">Join the waitlist →</a>`
-          : `Want to improve your AI visibility? <a href="/">Join the waitlist →</a>`) + note;
+          ? `Want to track this over time? <a href="/">Get a free API key →</a>`
+          : `Want to improve your AI visibility? <a href="/">Get a free API key →</a>`) + note;
 
       } catch (e) {
         loading.style.display = 'none';

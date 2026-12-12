@@ -64,18 +64,6 @@
         "price": "0",
         "priceCurrency": "USD",
         "description": "Free — 100 credits/month (1 credit per viewport tile)"
-      },
-      {
-        "@type": "Offer",
-        "price": "19",
-        "priceCurrency": "USD",
-        "description": "Pro — 10,000 credits/month (Coming Soon)"
-      },
-      {
-        "@type": "Offer",
-        "price": "49",
-        "priceCurrency": "USD",
-        "description": "Team — 30,000 credits/month, fair use (Coming Soon)"
       }
     ],
     "provider": {
@@ -127,7 +115,7 @@
         "name": "What does it cost?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Free plan includes 100 credits per month — no credit card required. Each page uses 1 credit per viewport tile (a short page = 1 credit, a long landing page = 3-5 credits). A one-time +100 credit bonus is available after submitting feedback. Pro ($19/month, 10,000 credits) and Team ($49/month, 30,000 credits, fair use) are Coming Soon."
+          "text": "Free plan includes 100 credits per month — no credit card required. Each page uses 1 credit per viewport tile (a short page = 1 credit, a long landing page = 3-5 credits). A one-time +100 credit bonus is available after submitting feedback. perceptdot is free to use."
         }
       },
       {
@@ -158,9 +146,6 @@
     gtag('js', new Date());
     gtag('config', 'G-982JCXJW0N');
   </script>
-
-  <!-- Paddle.js -->
-  <script src="https://cdn.paddle.com/paddle/v2/paddle.js"></script>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -941,7 +926,8 @@
     /* ===================== PRICING ===================== */
     .pricing-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: minmax(0, 420px);
+      justify-content: center;
       gap: 24px;
       align-items: start;
     }
@@ -1586,6 +1572,11 @@
 </head>
 <body>
 
+  <!-- 2026-12-12 신규 키 발급 일시 중단 공지 (해킹 시도 대응). 재개 시 이 블록과 모달 안 공지 삭제 -->
+  <div id="notice-paused" role="status" style="background:#ff1a3c;color:#fff;text-align:center;padding:12px 16px;font-size:14px;line-height:1.5;font-weight:600;position:relative;z-index:1000;">
+    Notice: New API key sign-ups are temporarily paused due to an abuse attack on our sign-up endpoint. Existing API keys keep working normally. We will reopen sign-ups soon.
+  </div>
+
   <!-- ===================== NAV ===================== -->
   <nav>
     <a href="/" class="nav-logo" aria-label="perceptdot home">
@@ -1853,7 +1844,7 @@
     <div class="section-header">
       <span class="section-label">Pricing</span>
       <h2>Simple pricing.</h2>
-      <p>Start free. Scale when you need it. No credit card for Free.</p>
+      <p>Free to use. No credit card required.</p>
     </div>
 
     <div class="pricing-grid">
@@ -1876,46 +1867,6 @@
         <button class="btn btn-ghost pricing-cta" onclick="openFreeModal()">Get Free API Key</button>
       </div>
 
-      <!-- Pro -->
-      <div class="pricing-card featured fade-up fade-up-d1">
-        <div class="pricing-badge">Most Popular</div>
-        <div class="pricing-plan">Pro</div>
-        <div class="pricing-price">
-          <span class="price-currency">$</span>
-          <span class="price-amount">19</span>
-          <span class="price-period">&nbsp;/ month</span>
-        </div>
-        <p class="pricing-desc">For teams shipping fast. Full automation on every PR.</p>
-        <div class="pricing-divider"></div>
-        <ul class="pricing-features">
-          <li><span class="feat-icon">&#10003;</span> 10,000 credits / month</li>
-          <li><span class="feat-icon">&#10003;</span> Everything in Free</li>
-          <li><span class="feat-icon">&#10003;</span> PR auto-comments</li>
-          <li><span class="feat-icon">&#10003;</span> Custom AI prompts</li>
-          <li><span class="feat-icon">&#10003;</span> Priority support</li>
-        </ul>
-        <button class="btn btn-primary pricing-cta" disabled style="opacity:0.45;cursor:not-allowed;">Coming Soon</button>
-      </div>
-
-      <!-- Team -->
-      <div class="pricing-card fade-up fade-up-d2">
-        <div class="pricing-plan">Team</div>
-        <div class="pricing-price">
-          <span class="price-currency">$</span>
-          <span class="price-amount">49</span>
-          <span class="price-period">&nbsp;/ month</span>
-        </div>
-        <p class="pricing-desc">For teams with heavy CI usage. Fair use applies.</p>
-        <div class="pricing-divider"></div>
-        <ul class="pricing-features">
-          <li><span class="feat-icon">&#10003;</span> 30,000 credits / month (fair use)</li>
-          <li><span class="feat-icon">&#10003;</span> Everything in Pro</li>
-          <li><span class="feat-icon">&#10003;</span> Webhook notifications</li>
-          <li><span class="feat-icon">&#10003;</span> Custom AI prompts</li>
-          <li><span class="feat-icon">&#10003;</span> Priority support</li>
-        </ul>
-        <button class="btn btn-outline pricing-cta" disabled style="opacity:0.45;cursor:not-allowed;">Coming Soon</button>
-      </div>
     </div>
   </section>
 
@@ -2005,7 +1956,7 @@
         </button>
         <div class="faq-a">
           <div class="faq-a-inner">
-            Free plan includes 100 credits per month &mdash; no credit card required. Each page uses 1 credit per viewport tile (a short page = 1 credit, a long landing page = 3&ndash;5 credits). A one-time +100 credit bonus is available after submitting feedback. Pro ($19/month, 10,000 credits) and Team ($49/month, 30,000 credits, fair use) are Coming Soon.
+            Free plan includes 100 credits per month &mdash; no credit card required. Each page uses 1 credit per viewport tile (a short page = 1 credit, a long landing page = 3&ndash;5 credits). A one-time +100 credit bonus is available after submitting feedback. perceptdot is free to use.
           </div>
         </div>
       </div>
@@ -2055,7 +2006,7 @@
       </div>
     </div>
     <div class="footer-bottom">
-      <span>&copy; 2026 perceptdot (THUNOVA). All rights reserved.</span>
+      <span>&copy; 2026 perceptdot. All rights reserved.</span>
       <span>
         <a href="https://perceptdot-api.perceptdot.workers.dev/rss/changelog">Changelog</a>
         &nbsp;&middot;&nbsp;
@@ -2080,6 +2031,7 @@
       <p class="modal-sub">100 credits/month, no credit card. Your key arrives instantly.</p>
 
       <div id="free-form">
+        <p style="background:rgba(255,26,60,.12);border:1px solid #ff1a3c;color:var(--text);border-radius:8px;padding:10px 12px;font-size:13px;line-height:1.5;margin:0 0 14px;">New sign-ups are temporarily paused due to an abuse attack. Existing keys keep working. Please check back soon.</p>
         <div class="form-group">
           <label for="free-email">Email address</label>
           <input type="email" id="free-email" placeholder="you@example.com" autocomplete="email" />
@@ -2113,67 +2065,8 @@
     </div>
   </div>
 
-  <!-- Pro Modal -->
-  <div class="modal-overlay" id="modal-pro" onclick="handleOverlayClick(event, 'modal-pro')">
-    <div class="modal">
-      <button class="modal-close" onclick="closeProModal()" aria-label="Close">&times;</button>
-      <h3>perceptdot Pro &mdash; $19/month</h3>
-      <p class="modal-sub" id="pro-modal-sub">Redirecting to secure checkout&hellip;</p>
-      <div id="pro-modal-body" style="text-align:center;padding:16px 0;">
-        <div class="spinner" style="margin:0 auto 16px;"></div>
-        <p style="font-size:13px;color:var(--muted);">Opening Paddle checkout&hellip;</p>
-      </div>
-      <p class="modal-note">Powered by Paddle. Cancel anytime. No contracts.</p>
-    </div>
-  </div>
-
-  <!-- Team Modal -->
-  <div class="modal-overlay" id="modal-team" onclick="handleOverlayClick(event, 'modal-team')">
-    <div class="modal">
-      <button class="modal-close" onclick="closeTeamModal()" aria-label="Close">&times;</button>
-      <h3>perceptdot Team &mdash; $49/month</h3>
-      <p class="modal-sub" id="team-modal-sub">Redirecting to secure checkout&hellip;</p>
-      <div id="team-modal-body" style="text-align:center;padding:16px 0;">
-        <div class="spinner" style="margin:0 auto 16px;"></div>
-        <p style="font-size:13px;color:var(--muted);">Opening Paddle checkout&hellip;</p>
-      </div>
-      <p class="modal-note">Powered by Paddle. Cancel anytime. No contracts.</p>
-    </div>
-  </div>
-
-  <!-- Waitlist Modal -->
-  <div class="modal-overlay" id="modal-waitlist" onclick="handleOverlayClick(event, 'modal-waitlist')">
-    <div class="modal">
-      <button class="modal-close" onclick="closeModal('modal-waitlist')" aria-label="Close">&times;</button>
-      <h3 id="waitlist-title">Join the Waitlist</h3>
-      <p class="modal-sub" id="waitlist-sub">We'll notify you as soon as this plan goes live.</p>
-      <div id="waitlist-form">
-        <div class="form-group">
-          <label for="waitlist-email">Email address</label>
-          <input type="email" id="waitlist-email" placeholder="you@example.com" autocomplete="email" />
-        </div>
-        <button class="btn btn-primary" style="width:100%;justify-content:center;padding:13px;" onclick="submitWaitlist()">Notify me &rarr;</button>
-        <div class="modal-spinner" id="waitlist-spinner"><div class="spinner"></div></div>
-        <div class="modal-error" id="waitlist-error"></div>
-      </div>
-      <div class="key-result" id="waitlist-success">
-        <p style="color:var(--green);font-weight:600;">&#10003; You're on the list!</p>
-        <p style="margin-top:8px;">We'll email you when the plan launches. In the meantime, try the Free plan &mdash; 100 credits/month, no card required.</p>
-      </div>
-    </div>
-  </div>
-
   <!-- ===================== JS ===================== -->
   <script>
-    // ---- Paddle config ----
-    const PADDLE_PRO_PRICE_ID = 'pri_01kmg45jn3dx41vcz3hxemjwkz';
-    const PADDLE_TEAM_PRICE_ID = 'pri_01kmg8vwgm41gkycqn9y5fhzem';
-
-    // Initialize Paddle once on load
-    window.addEventListener('load', () => {
-      try { Paddle.Initialize({ token: 'live_b1bd10e2c2ab4e9f8a05d259c46' }); } catch(e) {}
-    });
-
     // ---- Mobile menu ----
     function toggleMobileMenu() {
       const menu = document.getElementById('mobile-menu');
@@ -2215,52 +2108,6 @@
     }
 
     function closeFreeModal() { closeModal('modal-free'); }
-
-    function openProModal() {
-      openModal('modal-pro');
-      gtag('event', 'open_pro_modal', { event_category: 'engagement' });
-      setTimeout(() => {
-        if (PADDLE_PRO_PRICE_ID) {
-          try {
-            Paddle.Checkout.open({ items: [{ priceId: PADDLE_PRO_PRICE_ID, quantity: 1 }] });
-            closeModal('modal-pro');
-          } catch (e) {
-            showPaddleFallback('pro-modal-body', 'pro-modal-sub', 'Pro');
-          }
-        } else {
-          showPaddleFallback('pro-modal-body', 'pro-modal-sub', 'Pro');
-        }
-      }, 300);
-    }
-
-    function closeProModal() { closeModal('modal-pro'); }
-
-    function openTeamModal() {
-      openModal('modal-team');
-      gtag('event', 'open_team_modal', { event_category: 'engagement' });
-      setTimeout(() => {
-        if (PADDLE_TEAM_PRICE_ID) {
-          try {
-            Paddle.Checkout.open({ items: [{ priceId: PADDLE_TEAM_PRICE_ID, quantity: 1 }] });
-            closeModal('modal-team');
-          } catch (e) {
-            showPaddleFallback('team-modal-body', 'team-modal-sub', 'Team');
-          }
-        } else {
-          showPaddleFallback('team-modal-body', 'team-modal-sub', 'Team');
-        }
-      }, 300);
-    }
-
-    function closeTeamModal() { closeModal('modal-team'); }
-
-    function showPaddleFallback(bodyId, subId, plan) {
-      document.getElementById(bodyId).innerHTML =
-        '<p style="font-size:14px;color:var(--muted);line-height:1.7;">Checkout launching soon. In the meantime, email us at ' +
-        '<a href="mailto:service@perceptdot.com" style="color:var(--accent);">service@perceptdot.com</a> ' +
-        'to get started on ' + plan + '.</p>';
-      document.getElementById(subId).textContent = 'Available soon — contact us to upgrade.';
-    }
 
     // ---- Install tab switcher ----
     var _tabAutoTimer = null;
@@ -2315,7 +2162,7 @@
           const data = await res.json();
           const key = data.key || data.api_key;
           if (!key) {
-            errorEl.textContent = 'This email already has a key. We sent it to your inbox again.';
+            errorEl.textContent = 'Check your inbox. We emailed your API key.';
             errorEl.classList.add('show');
             return;
           }
@@ -2329,7 +2176,9 @@
           document.getElementById('free-result').classList.add('show');
           gtag('event', 'free_key_success', { event_category: 'conversion' });
         } else {
-          const msg = await res.text().catch(() => '');
+          const raw = await res.text().catch(() => '');
+          let msg = raw;
+          try { const j = JSON.parse(raw); if (j && j.error) msg = j.error; } catch (_) {}
           errorEl.textContent = msg || 'Something went wrong. Please try again.';
           errorEl.classList.add('show');
         }
@@ -2345,55 +2194,10 @@
       if (e.key === 'Enter') submitFreeKey();
     });
 
-    // ---- Waitlist ----
-    let _waitlistPlan = 'pro';
-    function openWaitlistModal(plan) {
-      _waitlistPlan = plan;
-      const title = plan === 'pro' ? 'Join the Pro Waitlist' : 'Join the Team Waitlist';
-      const sub = plan === 'pro' ? 'Pro ($19/mo) — 10,000 credits/month. We\'ll notify you when it\'s live.' : 'Team ($49/mo) — 30,000 credits/month (fair use). We\'ll notify you when it\'s live.';
-      document.getElementById('waitlist-title').textContent = title;
-      document.getElementById('waitlist-sub').textContent = sub;
-      document.getElementById('waitlist-form').style.display = '';
-      document.getElementById('waitlist-success').classList.remove('show');
-      document.getElementById('waitlist-email').value = '';
-      document.getElementById('waitlist-error').classList.remove('show');
-      openModal('modal-waitlist');
-      setTimeout(() => document.getElementById('waitlist-email').focus(), 80);
-      gtag('event', 'open_waitlist_modal', { event_category: 'engagement', plan: plan });
-    }
-    async function submitWaitlist() {
-      const email = document.getElementById('waitlist-email').value.trim();
-      const errorEl = document.getElementById('waitlist-error');
-      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-        errorEl.textContent = 'Please enter a valid email address.';
-        errorEl.classList.add('show');
-        return;
-      }
-      errorEl.classList.remove('show');
-      document.getElementById('waitlist-spinner').classList.add('show');
-      try {
-        await fetch('https://api.perceptdot.com/v1/waitlist', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email, plan: _waitlistPlan })
-        });
-      } catch (e) {}
-      document.getElementById('waitlist-spinner').classList.remove('show');
-      document.getElementById('waitlist-form').style.display = 'none';
-      document.getElementById('waitlist-success').classList.add('show');
-      gtag('event', 'waitlist_signup', { event_category: 'conversion', plan: _waitlistPlan });
-    }
-    document.getElementById('waitlist-email').addEventListener('keydown', function(e) {
-      if (e.key === 'Enter') submitWaitlist();
-    });
-
     // Close modals on Escape
     document.addEventListener('keydown', function(e) {
       if (e.key === 'Escape') {
         closeModal('modal-free');
-        closeModal('modal-pro');
-        closeModal('modal-team');
-        closeModal('modal-waitlist');
       }
     });
 
@@ -2434,11 +2238,11 @@
       <button class="modal-close" onclick="closeModal('modal-terms')" aria-label="Close">&times;</button>
       <h3>Terms of Service</h3>
       <div style="color:var(--muted);font-size:13px;line-height:1.9;margin-top:1.2rem;overflow-y:auto;flex:1;min-height:0;">
-        <p><strong style="color:var(--text);">Effective date: March 24, 2026 &nbsp;|&nbsp; Operator: THUNOVA (Business Registration No. 722-60-00889)</strong></p>
-        <p style="margin-top:.8rem;">Please read these Terms of Service ("Terms") carefully before using perceptdot ("Service"), operated by THUNOVA ("Company," "we," "us"). By accessing or using the Service in any manner — including via API, MCP server, GitHub Action, or web interface — you ("User," "you") agree to be bound by these Terms in their entirety. If you do not agree, do not use the Service.</p>
+        <p><strong style="color:var(--text);">Effective date: March 24, 2026 (updated December 2026) &nbsp;|&nbsp; Operator: perceptdot</strong></p>
+        <p style="margin-top:.8rem;">Please read these Terms of Service ("Terms") carefully before using perceptdot ("Service"), operated from the Republic of Korea ("Company," "we," "us"). By accessing or using the Service in any manner — including via API, MCP server, GitHub Action, or web interface — you ("User," "you") agree to be bound by these Terms in their entirety. If you do not agree, do not use the Service.</p>
 
         <p style="margin-top:1.2rem;"><strong style="color:var(--text);">1. Description of Service</strong><br>
-        perceptdot provides AI-powered visual quality assurance ("Visual QA") tools that capture screenshots of web pages and analyze them using artificial intelligence. The Service is provided via REST API, Model Context Protocol (MCP) server, GitHub Action, and related integrations. We offer Free (100 credits/month), Pro ($19/month, 10,000 credits), and Team ($49/month, 30,000 credits, fair use) plans. Pro and Team are Coming Soon. One credit is one tile (a 1280×1600 px slice of the page). Plan features, limits, and pricing are subject to change at our sole discretion.</p>
+        perceptdot provides AI-powered visual quality assurance ("Visual QA") tools that capture screenshots of web pages and analyze them using artificial intelligence. The Service is provided via REST API, Model Context Protocol (MCP) server, GitHub Action, and related integrations. We offer a free plan (100 credits/month). One credit is one tile (a 1280×1600 px slice of the page). Plan features, limits, and pricing are subject to change at our sole discretion.</p>
 
         <p style="margin-top:1.2rem;"><strong style="color:var(--text);">2. Account Registration and Eligibility</strong><br>
         You must provide a valid email address to obtain an API key. You represent that (a) you are at least 18 years old or the age of majority in your jurisdiction; (b) you have the legal authority to enter into these Terms; and (c) all information you provide is accurate and current. You are solely responsible for maintaining the confidentiality of your API key and for all activity that occurs under your account. Immediately notify us at service@perceptdot.com of any unauthorized use.</p>
@@ -2450,19 +2254,19 @@
         The visual analysis results generated by perceptdot are produced by artificial intelligence and are provided for informational purposes only. <strong style="color:var(--text);">THE COMPANY DOES NOT WARRANT THE ACCURACY, COMPLETENESS, OR FITNESS FOR ANY PARTICULAR PURPOSE OF ANY AI-GENERATED ANALYSIS.</strong> You acknowledge that AI models may produce incorrect, incomplete, or misleading outputs. You are solely responsible for independently verifying any analysis before taking action, and for all decisions made based on the Service's output. The Company shall have no liability whatsoever for any loss, damage, or harm arising from reliance on AI analysis results.</p>
 
         <p style="margin-top:1.2rem;"><strong style="color:var(--text);">5. Payment and Billing</strong><br>
-        Paid plans are billed monthly in advance via Paddle. By subscribing, you authorize us to charge your payment method on a recurring basis until cancellation. All fees are exclusive of applicable taxes, which are your responsibility. We reserve the right to modify pricing at any time; price changes will be communicated at least 14 days in advance and will take effect at the next billing cycle. Failure to pay may result in immediate suspension of your account. All fees are stated in US dollars.</p>
+        No paid plans are currently sold. The Service is provided free of charge, and no payment is collected. If paid plans are introduced in the future, these Terms will be updated before any charge is made.</p>
 
         <p style="margin-top:1.2rem;"><strong style="color:var(--text);">6. Intellectual Property</strong><br>
-        The Service, including all software, algorithms, models, APIs, documentation, and branding, is and remains the exclusive property of THUNOVA and its licensors. These Terms do not grant you any ownership interest or license beyond the limited right to use the Service as described herein. You retain ownership of the URLs and web pages you submit; however, you grant THUNOVA a worldwide, royalty-free, non-exclusive license to process, analyze, and use such data solely to provide and improve the Service. We may use aggregated, anonymized usage data for product development, research, and marketing without restriction.</p>
+        The Service, including all software, algorithms, models, APIs, documentation, and branding, is and remains the exclusive property of perceptdot and its licensors. These Terms do not grant you any ownership interest or license beyond the limited right to use the Service as described herein. You retain ownership of the URLs and web pages you submit; however, you grant perceptdot a worldwide, royalty-free, non-exclusive license to process, analyze, and use such data solely to provide and improve the Service. We may use aggregated, anonymized usage data for product development, research, and marketing without restriction.</p>
 
         <p style="margin-top:1.2rem;"><strong style="color:var(--text);">7. Disclaimer of Warranties</strong><br>
         THE SERVICE IS PROVIDED "AS IS" AND "AS AVAILABLE" WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, NON-INFRINGEMENT, OR UNINTERRUPTED OR ERROR-FREE OPERATION. WE DO NOT WARRANT THAT THE SERVICE WILL MEET YOUR REQUIREMENTS OR THAT DEFECTS WILL BE CORRECTED. YOUR USE OF THE SERVICE IS ENTIRELY AT YOUR OWN RISK.</p>
 
         <p style="margin-top:1.2rem;"><strong style="color:var(--text);">8. Limitation of Liability</strong><br>
-        TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, IN NO EVENT SHALL THUNOVA, ITS OFFICERS, DIRECTORS, EMPLOYEES, OR AGENTS BE LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, PUNITIVE, OR EXEMPLARY DAMAGES, INCLUDING LOST PROFITS, LOST DATA, BUSINESS INTERRUPTION, OR REPUTATIONAL HARM, ARISING OUT OF OR RELATED TO YOUR USE OF OR INABILITY TO USE THE SERVICE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGES. IN NO EVENT SHALL OUR TOTAL CUMULATIVE LIABILITY EXCEED THE GREATER OF (A) THE TOTAL FEES PAID BY YOU TO US IN THE THREE (3) MONTHS PRECEDING THE EVENT GIVING RISE TO LIABILITY, OR (B) USD $50.</p>
+        TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, IN NO EVENT SHALL perceptdot, ITS OFFICERS, DIRECTORS, EMPLOYEES, OR AGENTS BE LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, PUNITIVE, OR EXEMPLARY DAMAGES, INCLUDING LOST PROFITS, LOST DATA, BUSINESS INTERRUPTION, OR REPUTATIONAL HARM, ARISING OUT OF OR RELATED TO YOUR USE OF OR INABILITY TO USE THE SERVICE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGES. IN NO EVENT SHALL OUR TOTAL CUMULATIVE LIABILITY EXCEED THE GREATER OF (A) THE TOTAL FEES PAID BY YOU TO US IN THE THREE (3) MONTHS PRECEDING THE EVENT GIVING RISE TO LIABILITY, OR (B) USD $50.</p>
 
         <p style="margin-top:1.2rem;"><strong style="color:var(--text);">9. Indemnification</strong><br>
-        You agree to indemnify, defend, and hold harmless THUNOVA and its affiliates, officers, directors, employees, and agents from and against any claims, damages, losses, liabilities, costs, and expenses (including reasonable attorneys' fees) arising out of or relating to: (a) your use of the Service; (b) your violation of these Terms; (c) your violation of any third-party right, including intellectual property or privacy rights; or (d) any content or URLs you submit to the Service.</p>
+        You agree to indemnify, defend, and hold harmless perceptdot and its affiliates, officers, directors, employees, and agents from and against any claims, damages, losses, liabilities, costs, and expenses (including reasonable attorneys' fees) arising out of or relating to: (a) your use of the Service; (b) your violation of these Terms; (c) your violation of any third-party right, including intellectual property or privacy rights; or (d) any content or URLs you submit to the Service.</p>
 
         <p style="margin-top:1.2rem;"><strong style="color:var(--text);">10. Modifications to Service and Terms</strong><br>
         We reserve the right to modify, suspend, or discontinue any aspect of the Service at any time without liability. We may update these Terms at any time by posting a revised version. Continued use of the Service after changes are posted constitutes your acceptance of the revised Terms. For material changes, we will make reasonable efforts to notify registered users via email.</p>
@@ -2474,9 +2278,9 @@
         These Terms shall be governed by and construed in accordance with the laws of the Republic of Korea, without regard to its conflict of law provisions. Any dispute arising from these Terms shall be subject to the exclusive jurisdiction of the courts located in Seoul, Republic of Korea. You waive any objection to personal jurisdiction or venue in such courts.</p>
 
         <p style="margin-top:1.2rem;"><strong style="color:var(--text);">13. Miscellaneous</strong><br>
-        These Terms constitute the entire agreement between you and THUNOVA regarding the Service and supersede all prior agreements. If any provision is found unenforceable, the remaining provisions will remain in full force. Our failure to enforce any right is not a waiver. You may not assign your rights under these Terms without our written consent. We may assign our rights freely.</p>
+        These Terms constitute the entire agreement between you and perceptdot regarding the Service and supersede all prior agreements. If any provision is found unenforceable, the remaining provisions will remain in full force. Our failure to enforce any right is not a waiver. You may not assign your rights under these Terms without our written consent. We may assign our rights freely.</p>
 
-        <p style="margin-top:1.2rem;"><strong style="color:var(--text);">Contact:</strong> service@perceptdot.com &nbsp;|&nbsp; THUNOVA, 41 Yonggu-daero 2801beon-gil, Suji-gu, Yongin-si, Gyeonggi-do, Republic of Korea</p>
+        <p style="margin-top:1.2rem;"><strong style="color:var(--text);">Contact:</strong> service@perceptdot.com &nbsp;|&nbsp; perceptdot, Republic of Korea</p>
       </div>
     </div>
   </div>
@@ -2487,13 +2291,13 @@
       <button class="modal-close" onclick="closeModal('modal-privacy')" aria-label="Close">&times;</button>
       <h3>Privacy Policy</h3>
       <div style="color:var(--muted);font-size:13px;line-height:1.9;margin-top:1.2rem;overflow-y:auto;flex:1;min-height:0;">
-        <p><strong style="color:var(--text);">Effective date: March 24, 2026 &nbsp;|&nbsp; Operator: THUNOVA</strong></p>
-        <p style="margin-top:.8rem;">THUNOVA ("we," "us," "our") operates perceptdot.com and related services ("Service"). This Privacy Policy explains what information we collect, how we use it, and your rights regarding that information. By using the Service, you agree to the practices described in this policy.</p>
+        <p><strong style="color:var(--text);">Effective date: March 24, 2026 (updated December 2026) &nbsp;|&nbsp; Operator: perceptdot</strong></p>
+        <p style="margin-top:.8rem;">perceptdot ("we," "us," "our") operates perceptdot.com and related services ("Service"). This Privacy Policy explains what information we collect, how we use it, and your rights regarding that information. By using the Service, you agree to the practices described in this policy.</p>
 
         <p style="margin-top:1.2rem;"><strong style="color:var(--text);">1. Information We Collect</strong><br>
         <em style="color:var(--text);">Information you provide directly:</em><br>
         &bull; Email address (when registering for an API key or contacting support)<br>
-        &bull; Payment information (collected and processed by Paddle on our behalf; we do not store raw card data)<br><br>
+        <br>
         <em style="color:var(--text);">Information collected automatically:</em><br>
         &bull; URLs submitted to visual_check(), visual_diff(), and related API endpoints<br>
         &bull; API key usage data: number of calls, timestamps, response times, error rates<br>
@@ -2505,7 +2309,6 @@
         We use the information we collect to:<br>
         &bull; Provide, operate, and maintain the Service<br>
         &bull; Deliver your API key and transactional communications<br>
-        &bull; Process billing and manage your subscription via Paddle<br>
         &bull; Monitor and enforce usage limits, detect abuse, and ensure security<br>
         &bull; Analyze aggregate usage patterns to improve the Service<br>
         &bull; Develop new features and train or fine-tune internal models using anonymized, aggregated data<br>
@@ -2522,7 +2325,6 @@
         We do not sell, rent, or trade your personal data to third parties for their own marketing purposes. We may share information with:<br>
         &bull; <strong style="color:var(--text);">Cloudflare</strong> — edge network, Workers runtime, Browser Rendering API (screenshot capture)<br>
         &bull; <strong style="color:var(--text);">Google (Gemini API)</strong> — AI vision analysis of screenshots<br>
-        &bull; <strong style="color:var(--text);">Paddle</strong> — subscription billing and payment processing<br>
         &bull; <strong style="color:var(--text);">Brevo (Sendinblue)</strong> — transactional email delivery<br>
         &bull; <strong style="color:var(--text);">Google Analytics</strong> — anonymized site usage statistics<br>
         &bull; Law enforcement or government authorities when required by applicable law or to protect rights and safety<br>
@@ -2549,7 +2351,7 @@
         <p style="margin-top:1.2rem;"><strong style="color:var(--text);">12. Changes to This Policy</strong><br>
         We may update this Privacy Policy at any time. Material changes will be communicated to registered users via email. Continued use of the Service after changes are posted constitutes acceptance of the revised policy.</p>
 
-        <p style="margin-top:1.2rem;"><strong style="color:var(--text);">Contact:</strong> service@perceptdot.com &nbsp;|&nbsp; THUNOVA, 41 Yonggu-daero 2801beon-gil, Suji-gu, Yongin-si, Gyeonggi-do, Republic of Korea</p>
+        <p style="margin-top:1.2rem;"><strong style="color:var(--text);">Contact:</strong> service@perceptdot.com &nbsp;|&nbsp; perceptdot, Republic of Korea</p>
       </div>
     </div>
   </div>
@@ -2560,45 +2362,10 @@
       <button class="modal-close" onclick="closeModal('modal-refund')" aria-label="Close">&times;</button>
       <h3>Refund Policy</h3>
       <div style="color:var(--muted);font-size:13px;line-height:1.9;margin-top:1.2rem;overflow-y:auto;flex:1;min-height:0;">
-        <p><strong style="color:var(--text);">Effective date: March 24, 2026 &nbsp;|&nbsp; Operator: THUNOVA</strong></p>
-        <p style="margin-top:.8rem;">This Refund Policy governs all purchases made through perceptdot.com. By subscribing to a paid plan, you agree to the terms of this policy. All payments are processed by Paddle, our authorized reseller and merchant of record.</p>
+        <p><strong style="color:var(--text);">Effective date: December 2026 &nbsp;|&nbsp; Operator: perceptdot</strong></p>
+        <p style="margin-top:.8rem;">No paid plans are currently sold on perceptdot.com. The Service is free, so no charges are made and no refunds apply. If paid plans are introduced in the future, this policy will be updated before any charge is made.</p>
 
-        <p style="margin-top:1.2rem;"><strong style="color:var(--text);">1. Subscription Model</strong><br>
-        perceptdot offers monthly recurring subscriptions (Pro at $19/month; Team at $49/month). Subscriptions are prepaid — you pay for the upcoming month at the start of each billing cycle. Access to the subscribed plan continues until the end of the current billing period regardless of cancellation date.</p>
-
-        <p style="margin-top:1.2rem;"><strong style="color:var(--text);">2. First-Purchase Refund Window</strong><br>
-        We offer a <strong style="color:var(--text);">7-day refund</strong> on your first payment only, subject to the conditions below. To request a refund, email service@perceptdot.com within 7 calendar days of your initial charge with the subject line <em>"Refund Request — [your email]"</em>. We will process eligible refunds within 5–10 business days via the original payment method. Paddle's own refund timelines may apply.</p>
-
-        <p style="margin-top:1.2rem;"><strong style="color:var(--text);">3. Conditions for Refund Eligibility</strong><br>
-        A refund request will be honored only if all of the following conditions are met:<br>
-        &bull; The request is made within 7 calendar days of the first charge<br>
-        &bull; The account has consumed fewer than 500 credits during the period<br>
-        &bull; The account has not previously received a refund from THUNOVA<br>
-        &bull; The account is not under investigation for or found to have violated the Terms of Service<br><br>
-        We reserve the sole and absolute right to deny refund requests that do not meet all eligibility criteria or that we determine, at our discretion, to be abusive or in bad faith.</p>
-
-        <p style="margin-top:1.2rem;"><strong style="color:var(--text);">4. Non-Refundable Circumstances</strong><br>
-        The following are expressly non-refundable:<br>
-        &bull; Renewals after the first billing cycle<br>
-        &bull; Partial months (we do not prorate for mid-cycle cancellations)<br>
-        &bull; Unused credits or unused plan features<br>
-        &bull; Accounts terminated for Terms of Service violations<br>
-        &bull; Charges that occurred more than 7 days prior to the refund request<br>
-        &bull; Dissatisfaction with AI analysis accuracy (AI outputs are provided as-is per Section 4 of our Terms)</p>
-
-        <p style="margin-top:1.2rem;"><strong style="color:var(--text);">5. Service Outage Credits</strong><br>
-        In the event of a verified, continuous Service outage exceeding 48 hours within a single billing period, you may request a proportional service credit (not a cash refund) to be applied to your next billing cycle. Credit requests must be submitted within 14 days of the outage via email to service@perceptdot.com with supporting details. Credits have no cash value and are non-transferable. We are the sole arbiter of whether an outage qualifies and the credit amount.</p>
-
-        <p style="margin-top:1.2rem;"><strong style="color:var(--text);">6. Cancellation</strong><br>
-        You may cancel your subscription at any time by emailing service@perceptdot.com with subject "Cancel Subscription." Cancellations take effect at the end of the current billing period. We will confirm cancellation by email within 2 business days. Cancellation does not entitle you to a refund for the current period.</p>
-
-        <p style="margin-top:1.2rem;"><strong style="color:var(--text);">7. Chargebacks</strong><br>
-        If you initiate a chargeback or payment dispute with your bank or card issuer, we reserve the right to contest the dispute and provide transaction records to the payment processor. We encourage you to contact service@perceptdot.com first — we are committed to resolving billing issues fairly and promptly.</p>
-
-        <p style="margin-top:1.2rem;"><strong style="color:var(--text);">8. Changes to This Policy</strong><br>
-        THUNOVA reserves the right to modify this Refund Policy at any time. Changes will be posted on this page with an updated effective date. Continued use of the Service after changes are posted constitutes your acceptance.</p>
-
-        <p style="margin-top:1.2rem;"><strong style="color:var(--text);">Contact:</strong> service@perceptdot.com &nbsp;|&nbsp; THUNOVA, 41 Yonggu-daero 2801beon-gil, Suji-gu, Yongin-si, Gyeonggi-do, Republic of Korea</p>
+        <p style="margin-top:1.2rem;"><strong style="color:var(--text);">Contact:</strong> service@perceptdot.com &nbsp;|&nbsp; perceptdot, Republic of Korea</p>
       </div>
     </div>
   </div>
