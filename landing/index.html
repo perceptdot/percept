@@ -331,6 +331,14 @@
       color: #fff;
     }
 
+    .btn:disabled,
+    .btn:disabled:hover {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
     .btn-outline {
       background: transparent;
       color: var(--text);
@@ -1589,7 +1597,7 @@
       <a href="#pricing">Pricing</a>
       <a href="#faq">FAQ</a>
       <a href="https://perceptdot.gitbook.io/perceptdot" target="_blank" rel="noopener">Docs</a>
-      <button class="btn btn-primary" onclick="openFreeModal()">Get Free API Key</button>
+      <button class="btn btn-primary" disabled aria-disabled="true" title="New sign-ups are temporarily paused">Sign-ups paused</button>
     </div>
     <button class="hamburger" aria-label="Menu" onclick="toggleMobileMenu()">
       <span></span>
@@ -1604,7 +1612,7 @@
     <a href="#pricing" onclick="closeMobileMenu()">Pricing</a>
     <a href="#faq" onclick="closeMobileMenu()">FAQ</a>
     <a href="https://perceptdot.gitbook.io/perceptdot" target="_blank" rel="noopener" onclick="closeMobileMenu()">Docs</a>
-    <a href="#" onclick="openFreeModal(); closeMobileMenu();" style="color: var(--accent); font-weight: 600;">Get Free API Key</a>
+    <span aria-disabled="true" style="color: var(--text-muted, #888); font-weight: 600; cursor: not-allowed;">Sign-ups paused</span>
   </div>
 
   <main>
@@ -1629,7 +1637,7 @@
     </p>
 
     <div class="hero-btns">
-      <button class="btn btn-primary" onclick="openFreeModal()">Get Free API Key &mdash; 100 credits/month</button>
+      <button class="btn btn-primary" disabled aria-disabled="true" title="New sign-ups are temporarily paused">Sign-ups temporarily paused</button>
       <a href="#demo" class="btn btn-outline">See what you get back &darr;</a>
     </div>
 
@@ -1864,7 +1872,7 @@
           <li><span class="feat-icon">&#10003;</span> HIGH/MEDIUM/LOW severity</li>
           <li><span class="feat-icon">&#10003;</span> Community support</li>
         </ul>
-        <button class="btn btn-ghost pricing-cta" onclick="openFreeModal()">Get Free API Key</button>
+        <button class="btn btn-ghost pricing-cta" disabled aria-disabled="true" title="New sign-ups are temporarily paused">Sign-ups paused</button>
       </div>
 
     </div>
